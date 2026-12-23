@@ -12,6 +12,12 @@ Production runs on one Droplet that can host several projects. It has two Docker
   - MySQL 8.4 on the auction house's private network only, which other projects can't reach. Its data is in
     a Docker volume and its settings are sized for a small Droplet.
 
+**Cloudflare** sits in front of every site (free plan, proxied DNS, SSL mode Full (strict)). It caches
+static files at its edge and rate-limits heavy visitors. Caddy trusts only Cloudflare's addresses to
+report the visitor's real IP (`trusted_proxies` in [`proxy/Caddyfile`](proxy/Caddyfile)), so logs
+and the app's per-IP limits see real visitors. Keep Cloudflare's "Always Use HTTPS" off: Caddy does
+the redirect itself, and that keeps its certificate renewals working.
+
 Socket rooms, rate limits and background jobs live in memory, so the app runs as one instance.
 Measured under use, the auction house's stack plus Caddy needs about 500 MB, so it runs on a 1 GB
 Droplet. The setup script adds swap as a cushion. Resize to 2 GB before adding another app with a

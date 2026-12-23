@@ -3,9 +3,12 @@
 SITE_ADDRESS {
 	encode zstd gzip
 
-	# WebSocket upgrades are proxied automatically. Caddy appends X-Forwarded-For, which the app
-	# trusts for exactly one hop (TRUST_PROXY=1).
-	reverse_proxy auction-house-app:4000
+	# WebSocket upgrades are proxied automatically. X-Forwarded-For is set to the real visitor's IP
+	# (behind Cloudflare, from CF-Connecting-IP; see the trusted_proxies note in proxy/Caddyfile).
+	# The app trusts exactly one hop (TRUST_PROXY=1), so it reads this single value.
+	reverse_proxy auction-house-app:4000 {
+		header_up X-Forwarded-For {client_ip}
+	}
 
 	# The app sends its own security headers (CSP, HSTS, ...). Hide the proxy's banner.
 	header -Server
